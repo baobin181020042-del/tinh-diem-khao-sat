@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công cụ tính điểm khảo sát – Tâm lý học ứng dụng (HUTECH)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .cell-card { transition: all 0.2s ease; }
+    .cell-card:focus-within { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded">Tâm lý học ứng dụng</span>
+          <span class="text-xs text-slate-400">HUTECH</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-1">Công cụ tính điểm khảo sát trên mạng xã hội</h1>
+      </div>
+      <div class="text-xs text-slate-300 bg-slate-800/80 px-3 py-2 rounded-lg border border-slate-700">
+        Nhập mức <strong>1 – 5</strong> theo câu trả lời của bạn để xem kết quả
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-6 space-y-6">
+
+    <!-- Xem trước câu hỏi -->
+    <section class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="previewBadge" class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">Xem trước câu hỏi</span>
+        <span id="previewType" class="text-xs font-medium text-slate-500">Chạm hoặc đặt con trỏ vào một ô để xem nội dung</span>
+      </div>
+      <p id="previewText" class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed min-h-[2.75rem]">
+        Chọn một ô điểm (A1–A16 hoặc C1–C16) để xem lại nguyên văn nhận định tương ứng.
+      </p>
+      <div class="mt-3 pt-3 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-indigo-900">Chọn nhanh cho ô đang mở:</span>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" onclick="quickFill(1)" class="w-9 h-9 sm:w-10 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-slate-800 font-bold text-sm border border-indigo-200 transition">1</button>
+          <button type="button" onclick="quickFill(2)" class="w-9 h-9 sm:w-10 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-slate-800 font-bold text-sm border border-indigo-200 transition">2</button>
+          <button type="button" onclick="quickFill(3)" class="w-9 h-9 sm:w-10 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-slate-800 font-bold text-sm border border-indigo-200 transition">3</button>
+          <button type="button" onclick="quickFill(4)" class="w-9 h-9 sm:w-10 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-slate-800 font-bold text-sm border border-indigo-200 transition">4</button>
+          <button type="button" onclick="quickFill(5)" class="w-9 h-9 sm:w-10 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-slate-800 font-bold text-sm border border-indigo-200 transition">5</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nhập 32 câu -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Bảng nhập 32 câu khảo sát</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Quy ước: <strong>[1]</strong> Hoàn toàn không đồng ý → <strong>[5]</strong> Hoàn toàn đồng ý.<span id="revLegendMain" class="hidden"> Ô viền vàng <strong>(R)</strong> là câu đảo điểm.</span>
+          </p>
+        </div>
+        <div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+          Đã nhập: <span id="filledCount" class="text-indigo-700 font-extrabold">0</span> / 32 câu
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-indigo-800">Thang A – Xu hướng lỗi quy gán cơ bản (16 câu)</h3>
+          <span id="revLegendA" class="hidden text-xs font-medium text-amber-700">Đảo điểm (R): A4, A5, A15, A16</span>
+        </div>
+        <div id="gridA" class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5"></div>
+      </div>
+
+      <div class="space-y-3 pt-2 border-t border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-indigo-800">Thang C – Hành vi phán xét &amp; ảnh hưởng đám đông (16 câu)</h3>
+          <span id="revLegendC" class="hidden text-xs font-medium text-amber-700">Đảo điểm (R): C4, C7, C9, C16</span>
+        </div>
+        <div id="gridC" class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5"></div>
+      </div>
+
+      <div id="errorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl font-medium"></div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="resetAll()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">Xóa tất cả</button>
+        <button type="button" onclick="calculateResults()" class="px-6 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-sm transition">Tính điểm của tôi</button>
+      </div>
+    </section>
+
+    <!-- Kết quả -->
+    <section id="resultSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Kết quả điểm quy đổi của bạn</h2>
+            <p class="text-xs text-slate-500">Đã áp dụng công thức đảo điểm (6 − điểm gốc) cho 8 câu (R)</p>
+          </div>
+          <button type="button" onclick="copyResultSummary()" id="copyBtn" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition self-start sm:self-auto">Sao chép kết quả</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">Thang A</span>
+                <h3 class="text-sm font-bold text-slate-900">Xu hướng lỗi quy gán cơ bản</h3>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold text-indigo-700"><span id="sumA">0</span><span class="text-sm font-semibold text-slate-400"> / 80</span></div>
+                <div class="text-xs font-semibold text-slate-600">Trung bình: <span id="avgA" class="text-slate-900 font-bold">0.00</span> / 5.00</div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="relative h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div id="barA" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                <div class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-slate-900/70"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                <span>Tối thiểu: 16</span>
+                <span class="text-slate-700 font-semibold">Trung tính lý thuyết: 48 (3.00/câu)</span>
+                <span>Tối đa: 80</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Thang C</span>
+                <h3 class="text-sm font-bold text-slate-900">Hành vi phán xét &amp; ảnh hưởng đám đông</h3>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold text-emerald-700"><span id="sumC">0</span><span class="text-sm font-semibold text-slate-400"> / 80</span></div>
+                <div class="text-xs font-semibold text-slate-600">Trung bình: <span id="avgC" class="text-slate-900 font-bold">0.00</span> / 5.00</div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="relative h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div id="barC" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                <div class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-slate-900/70"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                <span>Tối thiểu: 16</span>
+                <span class="text-slate-700 font-semibold">Trung tính lý thuyết: 48 (3.00/câu)</span>
+                <span>Tối đa: 80</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-950 leading-relaxed">
+          <strong>Lưu ý:</strong> Điểm số chỉ phản ánh xu hướng nhận thức và phản ứng của bạn tại thời điểm khảo sát, <strong>không phải nhãn tính cách cố định</strong>. Mức phân loại (Thấp / Trung bình / Cao) và phân nhóm chung sẽ do nhóm nghiên cứu tính trên toàn bộ mẫu sau khi thu thập đủ dữ liệu.
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <h3 class="text-sm font-extrabold text-slate-800">Bảng đối chiếu chi tiết 32 câu</h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold whitespace-nowrap">Mã</th>
+                  <th class="py-2.5 px-3 font-bold whitespace-nowrap">Loại câu</th>
+                  <th class="py-2.5 px-3 font-bold text-center whitespace-nowrap">Điểm gốc</th>
+                  <th class="py-2.5 px-3 font-bold text-center whitespace-nowrap">Quy đổi</th>
+                  <th class="py-2.5 px-3 font-bold min-w-[240px]">Nội dung nhận định</th>
+                </tr>
+              </thead>
+              <tbody id="detailTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Công thức và ngưỡng -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Công thức tính và ngưỡng đánh giá</h2>
+        <div class="space-y-2 text-sm text-slate-700 leading-relaxed">
+          <p><strong>1. Điểm quy đổi từng câu:</strong> câu thuận giữ nguyên điểm gốc (1–5). Câu đảo (R) tính bằng <code class="px-1.5 py-0.5 bg-slate-100 rounded text-indigo-700 font-semibold">6 − điểm gốc</code>. Các câu đảo là A4, A5, A15, A16, C4, C7, C9, C16.</p>
+          <p><strong>2. Tổng điểm mỗi thang:</strong> cộng 16 câu quy đổi của thang, cho khoảng từ 16 đến 80 điểm.</p>
+          <p><strong>3. Điểm trung bình mỗi câu:</strong> tổng điểm thang / 16, cho khoảng từ 1.00 đến 5.00.</p>
+          <p><strong>4. Thanh trực quan:</strong> (tổng điểm − 16) / 64 × 100%.</p>
+        </div>
+        <div class="space-y-2 text-sm text-slate-700 leading-relaxed border-t border-slate-100 pt-4">
+          <p><strong>Điểm trung tính lý thuyết: 48 (3.00/câu)</strong> nằm đúng giữa thang 1–5. Đây là mốc tham chiếu để đối chiếu, không phải ngưỡng để kết luận bạn “cao” hay “thấp”.</p>
+          <p><strong>Phân mức và nhóm chân dung</strong> được tính trên toàn bộ mẫu sau khi thu thập đủ dữ liệu: Thấp (≤ phân vị 33), Trung bình (giữa phân vị 33 và 67), Cao (≥ phân vị 67). Nhóm chân dung dựa trên trung vị của mẫu. Kết quả chung sẽ được nhóm nghiên cứu công bố.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    Môn Tâm lý học ứng dụng – HUTECH
+  </footer>
+
+  <script>
+    const QUESTIONS = {
+      A1: `Khi xem một đoạn clip 15 giây quay cảnh một người đang to tiếng nơi công cộng, tôi thường kết luận ngay người đó có tính cách hung hăng, thô lỗ.`,
+      A2: `Nếu một KOL bị hàng nghìn người vào trang cá nhân chỉ trích, tôi tin rằng phần lớn nguyên nhân là do bản thân họ có vấn đề về đạo đức.`,
+      A3: `Khi thấy một người nổi tiếng lên tiếng giải thích về hoàn cảnh khó khăn hoặc áp lực tâm lý sau scandal, tôi thường cho rằng đó chỉ là lời bào chữa.`,
+      A4: `Khi người khác cư xử thiếu tinh tế, tôi thường nghĩ trước tiên đến hoàn cảnh lúc đó hơn là tính cách của họ.`,
+      A5: `Trước một bài viết chỉ trích ai đó trên mạng, tôi thường đặt câu hỏi liệu đoạn video này đã bị cắt mất bối cảnh đầu đuôi hay chưa.`,
+      A6: `Tôi thường đánh giá bản chất con người của một ai đó chỉ qua một vài phát ngôn gây tranh cãi của họ trên TikTok/Facebook.`,
+      A7: `Nếu một người lạ bị cộng đồng mạng công kích, tôi dễ tin rằng do bản chất họ không tốt hơn là do hoàn cảnh khách quan.`,
+      A8: `Theo tôi, cách một người phản ứng trong một khoảnh khắc mất kiểm soát phản ánh con người thật của họ.`,
+      A9: `Khi đánh giá lỗi lầm của người khác, tôi thường ít cân nhắc những khó khăn hoặc hoàn cảnh mà họ đang gặp phải.`,
+      A10: `Khi nhìn thấy một nhân viên phục vụ thái độ kém với khách hàng trong clip ngắn, tôi nghĩ ngay người đó thiếu giáo dục thay vì nghĩ họ đang quá tải công việc.`,
+      A11: `Tôi tin rằng “không có lửa làm sao có khói”, một người đã bị cộng đồng mạng phán xét thì ít nhiều bản thân họ cũng có vấn đề về nhân cách.`,
+      A12: `Khi nhận xét về sai lầm hay thất bại của người khác, tôi hay quy cho việc họ lười biếng hoặc kém cỏi hơn là do điều kiện khách quan bất lợi.`,
+      A13: `Khi một người bị chỉ trích vì một hành vi cụ thể, tôi thường cho rằng hành vi đó phản ánh những đặc điểm ổn định trong tính cách của họ.`,
+      A14: `Tôi hay giải thích lỗi của bản thân bằng hoàn cảnh, nhưng lại giải thích lỗi của người khác bằng tính cách của họ.`,
+      A15: `Một người có hành vi sai trái trong một tình huống cụ thể vẫn có thể là người có tính cách tốt trong cuộc sống.`,
+      A16: `Tôi sẵn sàng thay đổi đánh giá của mình về một người nếu biết thêm những thông tin về hoàn cảnh dẫn đến hành vi của họ.`,
+      C1: `Tôi thường hình thành nhận định về người bị chỉ trích sau khi đọc các bình luận của cộng đồng mạng.`,
+      C2: `Tôi từng cảm thấy thỏa mãn khi thấy một người nổi tiếng hoặc một người từng thành công bị cộng đồng mạng “vạch trần” và tẩy chay.`,
+      C3: `Tôi cảm thấy khó chịu nếu thấy một người mắc lỗi trên mạng xã hội nhưng lại không bị cộng đồng lên án đủ mạnh.`,
+      C4: `Khi thấy nhiều người cùng chỉ trích một cá nhân, tôi thường tự tìm hiểu thêm trước khi tương tác với bài đăng đó.`,
+      C5: `Khi thấy đám đông đang đồng loạt thả biểu tượng “Phẫn nộ” vào một bài viết, tôi cũng dễ bị cuốn theo cảm xúc bức xúc đó.`,
+      C6: `Tôi từng để lại bình luận mang tính chỉ trích cá nhân dưới các bài đăng tranh cãi trên mạng xã hội.`,
+      C7: `Nếu lỡ chỉ trích nhầm một người trên mạng, tôi sẵn sàng công khai đính chính hoặc xin lỗi.`,
+      C8: `Tôi cho rằng việc cộng đồng mạng đồng loạt tẩy chay (Cancel Culture) là biện pháp cần thiết để trừng phạt những người có hành vi lệch chuẩn trên không gian mạng.`,
+      C9: `Tôi thường chọn không bình luận về những vụ việc mà bản thân chưa nắm rõ thông tin.`,
+      C10: `Tôi sẵn sàng tranh luận gay gắt dưới phần bình luận với những người có quan điểm bênh vực nhân vật đang bị cộng đồng tẩy chay.`,
+      C11: `Tôi thường bị thu hút bởi các bài đăng có tiêu đề giật gân kiểu “Sự thật kinh hoàng về...”, “Lộ diện bản chất thật của...”.`,
+      C12: `Khi một KOL hoặc nhãn hàng vướng vào tranh cãi chưa được xác minh đầy đủ, tôi có thể kêu gọi người khác ngừng ủng hộ họ.`,
+      C13: `Tôi từng chia sẻ lại bài đăng chỉ trích một cá nhân khi chưa xác minh đầy đủ nội dung.`,
+      C14: `Khi một bài đăng chỉ trích một cá nhân nhận được nhiều lượt đồng tình, tôi có xu hướng tin rằng nội dung chỉ trích đó đúng hơn.`,
+      C15: `Tôi sẵn sàng bấm nút hủy theo dõi (unfollow) hoặc chặn một cá nhân/KOL ngay khi họ vướng tin đồn tranh cãi trên mạng, dù chưa rõ đúng sai.`,
+      C16: `Khi thông tin mới cho thấy người bị chỉ trích có thể đã bị hiểu lầm, tôi sẵn sàng xem xét lại quan điểm và tương tác trước đó của mình.`
+    };
+
+    const REVERSED_ITEMS = new Set(["A4", "A5", "A15", "A16", "C4", "C7", "C9", "C16"]);
+    const ALL_IDS = [
+      ...Array.from({ length: 16 }, (_, i) => `A${i + 1}`),
+      ...Array.from({ length: 16 }, (_, i) => `C${i + 1}`)
+    ];
+
+    let activeInputId = "A1";
+    let lastSummaryText = "";
+    let isRevealed = false;
+
+    function renderGrid(containerId, prefix) {
+      const container = document.getElementById(containerId);
+      let html = "";
+      for (let i = 1; i <= 16; i++) {
+        const id = `${prefix}${i}`;
+        html += `
+          <div id="card_${id}" class="cell-card rounded-xl border border-slate-200 bg-slate-50/50 focus-within:border-indigo-500 p-2 flex flex-col items-center">
+            <label id="lbl_${id}" for="inp_${id}" class="text-[11px] font-extrabold text-slate-700 mb-1 select-none cursor-pointer">${id}</label>
+            <input id="inp_${id}" type="number" inputmode="numeric" min="1" max="5" maxlength="1" placeholder="1-5"
+              onfocus="handleFocus('${id}')"
+              oninput="handleInput(this, '${id}')"
+              onkeydown="handleKeyDown(event, '${id}')"
+              class="w-full h-9 text-center font-extrabold text-sm sm:text-base rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function setReversedReveal(show) {
+      isRevealed = show;
+      document.getElementById("revLegendMain").classList.toggle("hidden", !show);
+      document.getElementById("revLegendA").classList.toggle("hidden", !show);
+      document.getElementById("revLegendC").classList.toggle("hidden", !show);
+
+      for (const id of REVERSED_ITEMS) {
+        const card = document.getElementById(`card_${id}`);
+        const lbl = document.getElementById(`lbl_${id}`);
+        if (!card || !lbl) continue;
+        if (show) {
+          card.className = "cell-card rounded-xl border border-amber-300 bg-amber-50/50 focus-within:border-amber-500 p-2 flex flex-col items-center";
+          lbl.className = "text-[11px] font-extrabold text-amber-800 mb-1 select-none cursor-pointer";
+          lbl.textContent = `${id} (R)`;
+        } else {
+          card.className = "cell-card rounded-xl border border-slate-200 bg-slate-50/50 focus-within:border-indigo-500 p-2 flex flex-col items-center";
+          lbl.className = "text-[11px] font-extrabold text-slate-700 mb-1 select-none cursor-pointer";
+          lbl.textContent = id;
+        }
+      }
+      handleFocus(activeInputId);
+    }
+
+    function handleFocus(id) {
+      activeInputId = id;
+      const isRev = REVERSED_ITEMS.has(id);
+      if (isRevealed) {
+        document.getElementById("previewBadge").textContent = `${id}${isRev ? " (Đảo điểm)" : ""}`;
+        document.getElementById("previewType").textContent = isRev
+          ? "Câu đảo điểm: quy đổi = 6 − điểm gốc"
+          : "Câu tính thuận: giữ nguyên điểm gốc (1–5)";
+      } else {
+        document.getElementById("previewBadge").textContent = `Câu ${id}`;
+        document.getElementById("previewType").textContent = "Mức độ đồng ý từ 1 đến 5";
+      }
+      document.getElementById("previewText").textContent = QUESTIONS[id];
+    }
+
+    function handleInput(el, id) {
+      let val = el.value.trim();
+      if (val.length > 1) val = val.slice(-1);
+      if (!["1", "2", "3", "4", "5"].includes(val)) {
+        el.value = "";
+        updateFilledCount();
+        return;
+      }
+      el.value = val;
+      updateFilledCount();
+      moveToNext(id);
+    }
+
+    function handleKeyDown(e, id) {
+      const idx = ALL_IDS.indexOf(id);
+      if (e.key === "Backspace" && e.target.value === "" && idx > 0) {
+        e.preventDefault();
+        document.getElementById(`inp_${ALL_IDS[idx - 1]}`).focus();
+      } else if (e.key === "ArrowRight" && idx < ALL_IDS.length - 1) {
+        document.getElementById(`inp_${ALL_IDS[idx + 1]}`).focus();
+      } else if (e.key === "ArrowLeft" && idx > 0) {
+        document.getElementById(`inp_${ALL_IDS[idx - 1]}`).focus();
+      }
+    }
+
+    function moveToNext(id) {
+      const idx = ALL_IDS.indexOf(id);
+      if (idx >= 0 && idx < ALL_IDS.length - 1) {
+        document.getElementById(`inp_${ALL_IDS[idx + 1]}`).focus();
+      }
+    }
+
+    function quickFill(num) {
+      const el = document.getElementById(`inp_${activeInputId}`);
+      if (!el) return;
+      el.value = num;
+      updateFilledCount();
+      moveToNext(activeInputId);
+    }
+
+    function updateFilledCount() {
+      let count = 0;
+      for (const id of ALL_IDS) {
+        const v = Number(document.getElementById(`inp_${id}`).value);
+        if (v >= 1 && v <= 5) count++;
+      }
+      document.getElementById("filledCount").textContent = count;
+    }
+
+    function resetAll() {
+      for (const id of ALL_IDS) document.getElementById(`inp_${id}`).value = "";
+      updateFilledCount();
+      setReversedReveal(false);
+      document.getElementById("errorBox").classList.add("hidden");
+      document.getElementById("resultSection").classList.add("hidden");
+      document.getElementById("inp_A1").focus();
+    }
+
+    function calculateResults() {
+      const errorBox = document.getElementById("errorBox");
+      const missing = [];
+      const rawValues = {};
+
+      for (const id of ALL_IDS) {
+        const val = Number(document.getElementById(`inp_${id}`).value);
+        if (!Number.isInteger(val) || val < 1 || val > 5) {
+          missing.push(id);
+        } else {
+          rawValues[id] = val;
+        }
+      }
+
+      if (missing.length > 0) {
+        errorBox.textContent = `Bạn còn thiếu ${missing.length} ô chưa nhập hợp lệ (từ 1 đến 5): ${missing.join(", ")}.`;
+        errorBox.classList.remove("hidden");
+        document.getElementById(`inp_${missing[0]}`).focus();
+        return;
+      }
+      errorBox.classList.add("hidden");
+
+      // Hiện viền vàng (R) và chú thích đảo điểm trên bảng nhập 32 ô
+      setReversedReveal(true);
+
+      let sumA = 0;
+      let sumC = 0;
+      let tableHtml = "";
+
+      for (const id of ALL_IDS) {
+        const raw = rawValues[id];
+        const isRev = REVERSED_ITEMS.has(id);
+        const converted = isRev ? 6 - raw : raw;
+        if (id.startsWith("A")) sumA += converted;
+        else sumC += converted;
+
+        tableHtml += `
+          <tr class="${isRev ? "bg-amber-50/40" : "bg-white"}">
+            <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">${id}${isRev ? " (R)" : ""}</td>
+            <td class="py-2 px-3 whitespace-nowrap">${isRev
+              ? '<span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-100 text-amber-800 rounded">Đảo điểm (6 − gốc)</span>'
+              : '<span class="px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-600 rounded">Thuận</span>'}</td>
+            <td class="py-2 px-3 text-center font-semibold text-slate-600">${raw}</td>
+            <td class="py-2 px-3 text-center font-extrabold text-indigo-700">${converted}</td>
+            <td class="py-2 px-3 text-slate-700 leading-snug">${QUESTIONS[id]}</td>
+          </tr>`;
+      }
+
+      const avgA = (sumA / 16).toFixed(2);
+      const avgC = (sumC / 16).toFixed(2);
+      const pctA = (((sumA - 16) / 64) * 100).toFixed(1);
+      const pctC = (((sumC - 16) / 64) * 100).toFixed(1);
+
+      document.getElementById("sumA").textContent = sumA;
+      document.getElementById("avgA").textContent = avgA;
+      document.getElementById("barA").style.width = `${pctA}%`;
+      document.getElementById("sumC").textContent = sumC;
+      document.getElementById("avgC").textContent = avgC;
+      document.getElementById("barC").style.width = `${pctC}%`;
+      document.getElementById("detailTableBody").innerHTML = tableHtml;
+
+      lastSummaryText = [
+        "KẾT QUẢ TỰ TÍNH ĐIỂM KHẢO SÁT",
+        `- Thang A (Lỗi quy gán cơ bản): ${sumA} / 80 điểm (Trung bình: ${avgA} / 5.00)`,
+        `- Thang C (Hành vi phán xét & đám đông): ${sumC} / 80 điểm (Trung bình: ${avgC} / 5.00)`,
+        "- Mốc tham chiếu: điểm trung tính lý thuyết = 48 (3.00/câu)."
+      ].join("\n");
+
+      const resultSec = document.getElementById("resultSection");
+      resultSec.classList.remove("hidden");
+      resultSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function copyResultSummary() {
+      if (!lastSummaryText) return;
+      const btn = document.getElementById("copyBtn");
+      const oldText = btn.textContent;
+      const done = () => {
+        btn.textContent = "Đã sao chép!";
+        setTimeout(() => { btn.textContent = oldText; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastSummaryText).then(done).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = lastSummaryText;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    renderGrid("gridA", "A");
+    renderGrid("gridC", "C");
+    handleFocus("A1");
+  </script>
+</body>
+</html>
